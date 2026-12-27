@@ -1,314 +1,306 @@
-const COLORS = ['#ff7a18', '#58a6ff', '#3fb950', '#d2a8ff', '#f778ba', '#ffb347']
-let state = { data: null, sortKey: 'overall', track: 'all', blind: true, revealed: new Set(), votes: {} }
+import { GENRES, planStudio } from './planner.js'
 
-const fmt = v => (typeof v === 'number' ? v.toFixed(1) : '—')
-const tier = v => (typeof v !== 'number' ? 'muted' : v >= 80 ? 'high' : v >= 60 ? 'mid' : 'low')
+const $ = id => document.getElementById(id)
+const known = v => typeof v === 'number' && Number.isFinite(v)
+const score = v => (known(v) ? v.toFixed(1) : 'No evidence')
+const percent = v => (known(v) ? `${Math.round(v * 100)}%` : 'Unknown')
+const count = v => (known(v) ? v.toLocaleString('en-US') : 'Unknown')
+const plural = (n, word) => `${count(n)} ${word}${n === 1 ? '' : 's'}`
+const COLORS = ['#ff8a2b', '#6cb6ff', '#5fd07a', '#d9b3ff', '#ff8fc4', '#ffd166', '#7fe0d6']
 
-function pill(v, suffix = '') {
-  const span = document.createElement('span')
-  span.className = `pill ${tier(v)}`
-  span.textContent = typeof v === 'number' ? `${v.toFixed(1)}${suffix}` : '—'
-  return span
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag)
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith('on')) node.addEventListener(key.slice(2), value)
+    else if (key in node) node[key] = value
+    else node.setAttribute(key, value)
+  }
+  node.append(...children.filter(c => c != null && c !== false))
+  return node
+}
+function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+  node.append(...children)
+  return node
+}
+const empty = text => el('p', { className: 'empty' }, text)
+function table(headers, rows, caption) {
+  return el('table', {}, el('caption', {}, caption),
+    el('thead', {}, el('tr', {}, ...headers.map(h => el('th', { scope: 'col' }, h)))),
+    el('tbody', {}, ...rows.map(row => el('tr', {}, ...row.map((cell, i) => (i ? el('td', {}, cell) : el('th', { scope: 'row' }, cell)))))))
 }
 
-function renderKpis(data) {
-  const grid = document.getElementById('kpi-grid')
-  const items = [
-    ['Models Ranked', String(data.summary.modelsEvaluated)],
-    ['Benchmark Runs', String(data.summary.runsPublished)],
-    ['Words Evaluated', data.summary.totalWordsEvaluated.toLocaleString()],
-    ['Active Tracks', String(data.summary.tracksCovered.length || 0)],
-  ]
-  grid.replaceChildren(...items.map(([label, value]) => {
-    const box = document.createElement('div')
-    box.className = 'kpi'
-    const strong = document.createElement('strong')
-    strong.textContent = value
-    const span = document.createElement('span')
-    span.textContent = label
-    box.append(strong, span)
-    return box
-  }))
-  document.getElementById('generated-at').textContent = `Updated ${new Date(data.generatedAt).toLocaleString()}`
+let data, campaign
+
+// ------------------------------------------------------------ council or solo
+
+const CALL_TEXT = { ahead: 'Beats the council', behind: 'Loses to the council', too_close: 'Too close to call', untested: 'Not judged yet' }
+
+function contestRow(h) {
+  const lane = campaign.lanes.find(l => l.id === h.laneId)
+  const bar = known(h.share)
+    ? el('div', { className: 'track', role: 'img', 'aria-label': `Preferred ${percent(h.share)} of the time, plausible range ${percent(h.low)} to ${percent(h.high)}` },
+      el('i', { className: 'fill', style: `width:${h.share * 100}%` }),
+      el('i', { className: 'range', style: `left:${h.low * 100}%;width:${(h.high - h.low) * 100}%` }),
+      el('i', { className: 'half' }))
+    : null
+  return el('li', {},
+    el('div', {}, el('strong', {}, lane.label), el('span', { className: 'note' }, lane.kind === 'self-council' ? 'Same number of passes as the council' : lane.members.join(', '))),
+    bar || el('div', { className: 'note' }, 'No verdicts'),
+    el('div', {}, el('b', {}, known(h.share) ? percent(h.share) : 'None'), el('span', { className: 'note' }, `${CALL_TEXT[h.call]}, ${plural(h.assignments, 'assignment')}`)))
 }
 
-function scoreForSort(row, key) {
-  if (key === 'overall') return row.overall ?? -1
-  return row.roles?.[key] ?? -1
+const BASIS = {
+  neutral: 'Judges came from outside every competing model family.',
+  panel: 'No fully independent judge was available, so one judge from each competing family was seated.',
+  mixed: 'Some pairs had an independent judge and the rest used one judge from each family.',
 }
 
-function renderMatrix() {
-  const body = document.getElementById('matrix-body')
-  const rows = (state.data.castingMatrix || [])
-    .filter(r => state.track === 'all' || r.tracks.includes(state.track))
-    .sort((a, b) => scoreForSort(b, state.sortKey) - scoreForSort(a, state.sortKey))
-
-  if (!rows.length) {
-    const tr = document.createElement('tr')
-    const td = document.createElement('td')
-    td.colSpan = 13
-    td.className = 'muted'
-    td.textContent = 'No benchmark runs match this filter yet.'
-    tr.append(td)
-    body.replaceChildren(tr)
+function renderCouncil() {
+  if (!campaign) {
+    $('contest').replaceChildren(empty('The first comparison has not been run. No approach is ranked until real passages have been written and judged.'))
+    $('judging').replaceChildren()
+    $('heatmap').replaceChildren(empty('Assignment results will appear here.'))
     return
   }
+  const ranked = [...campaign.headToHead].sort((a, b) => (b.share ?? -1) - (a.share ?? -1))
+  $('contest').replaceChildren(el('p', { className: 'lead' }, campaign.answer.text), el('ul', { className: 'contest' }, ...ranked.map(contestRow)))
+  const j = campaign.judging
+  $('judging').replaceChildren(el('details', { open: true }, el('summary', {}, 'How far to trust these verdicts'),
+    el('ul', {},
+      j.basis && el('li', {}, `${BASIS[j.basis]} Judges were ${campaign.judges.join(' and ')}.`),
+      el('li', {}, `Judges kept the same choice when the sides were swapped ${percent(j.orderConsistency)} of the time.`),
+      el('li', {}, `The longer passage won ${percent(j.longerPassageWon)} of decided verdicts. A figure far above half suggests judges are rewarding length.`),
+      el('li', {}, `Judges picked their own family ${percent(j.ownFamilyPreferred)} of the time where that choice existed.`),
+      el('li', {}, campaign.reader.judgeAgreementPairs > 0
+        ? `A human reader and the judges agreed ${percent(campaign.reader.judgeAgreement)} of the time across ${plural(campaign.reader.judgeAgreementPairs, 'pair')}. Reader votes do not change the ranking.`
+        : 'No human reader has checked these verdicts yet.'),
+      j.incompletePanels > 0 && el('li', {}, `${plural(j.incompletePanels, 'pairing')} left out because the panel was incomplete.`))))
 
-  body.replaceChildren(...rows.map((row, i) => {
-    const tr = document.createElement('tr')
-    const cells = [
-      String(i + 1),
-      null,
-      pill(row.overall),
-      pill(row.roles.ideator),
-      pill(row.roles.drafter),
-      pill(row.roles.marathoner),
-      pill(row.roles.surgeon),
-      pill(row.roles.narrator),
-      pill(row.roles.artist),
-      pill(row.roles.director),
-      pill(row.roles.critic),
-      typeof row.avgDecayDelta === 'number' ? `${row.avgDecayDelta >= 0 ? '+' : ''}${row.avgDecayDelta.toFixed(1)}` : '—',
-      row.totalWords.toLocaleString(),
-    ]
-    cells.forEach((val, idx) => {
-      const td = document.createElement('td')
-      if (idx === 1) {
-        const strong = document.createElement('span')
-        strong.className = 'model-name'
-        strong.textContent = row.label
-        const sub = document.createElement('span')
-        sub.className = 'model-sub'
-        sub.textContent = `${row.provider} · ${row.runCount} run${row.runCount === 1 ? '' : 's'} · ${row.billing}`
-        td.append(strong, sub)
-      } else if (val instanceof HTMLElement) {
-        td.append(val)
-      } else {
-        td.textContent = val
-      }
-      tr.append(td)
-    })
-    return tr
-  }))
+  const categories = [...new Set(campaign.lanes.flatMap(l => l.categories.map(c => c.category)))]
+  $('heatmap').replaceChildren(table(['Assignment', ...campaign.lanes.map(l => l.label)],
+    categories.map(category => [category, ...campaign.lanes.map(l => {
+      const c = l.categories.find(x => x.category === category)
+      if (!c) return el('span', { className: 'note' }, 'Not run')
+      return el('span', {}, el('b', { className: known(c.checkScore) ? (c.checkScore >= 90 ? 'good' : c.checkScore >= 60 ? 'fair' : 'poor') : '' }, score(c.checkScore)),
+        el('span', { className: 'note' }, known(c.judgedShare) ? `Preferred ${Math.round(c.judgedShare)}%` : 'Checks only'))
+    })]), 'Objective check score out of 100, with judge preference underneath'))
 }
 
-function renderDecayChart() {
-  const host = document.getElementById('decay-chart')
-  const legend = document.getElementById('decay-legend')
-  const runs = (state.data.runs || []).filter(r => r.arcDecay?.points?.length)
-  if (!runs.length) {
-    host.textContent = 'No chapter runs available yet.'
-    legend.replaceChildren()
+// --------------------------------------------------------------- report cards
+
+function renderCards() {
+  if (!campaign) return $('cards').replaceChildren(empty('Report cards appear after the first comparison.'))
+  $('cards').replaceChildren(...campaign.lanes.map(l => {
+    const measured = l.categories.filter(c => known(c.checkScore)).sort((a, b) => b.checkScore - a.checkScore)
+    const spread = measured.length > 1 && measured[0].checkScore !== measured.at(-1).checkScore
+    return el('article', { className: 'card' },
+      el('h3', {}, l.label), el('p', { className: 'note' }, l.members.join(', ')),
+      el('dl', {},
+        el('dt', {}, 'Strength'), el('dd', {}, l.ranked && known(l.strength) ? `${l.strength.toFixed(1)}, where 100 is average` : `Unranked, ${l.judgedAssignments} of 6 judged assignments`),
+        el('dt', {}, 'Objective checks'), el('dd', {}, score(l.checkScore)),
+        el('dt', {}, 'Best at'), el('dd', {}, spread ? measured[0].category : 'No clear strength yet'),
+        el('dt', {}, 'Weakest at'), el('dd', {}, spread ? measured.at(-1).category : 'No clear weakness yet'),
+        el('dt', {}, 'Model calls'), el('dd', {}, count(l.calls)),
+        el('dt', {}, 'Compute time'), el('dd', {}, known(l.computeMinutes) ? `${l.computeMinutes} minutes` : 'Unknown'),
+        el('dt', {}, 'Retries'), el('dd', {}, count(l.retries)),
+        el('dt', {}, 'Finished'), el('dd', {}, `${l.completed} of ${l.expected}`)))
+  }), el('p', { className: 'note wide' }, `Times a person had to step in during this campaign: ${campaign.humanInterventions}.`))
+}
+
+// ----------------------------------------------------------------- blind read
+
+// Votes stay in this browser. Storage can be unavailable in private windows.
+const VOTES = 'bookbench.votes.v1'
+let votes = []
+try { const saved = JSON.parse(localStorage.getItem(VOTES)); if (Array.isArray(saved)) votes = saved } catch {}
+const keepVotes = () => { try { localStorage.setItem(VOTES, JSON.stringify(votes)); return true } catch { return false } }
+const laneLabel = id => data.laneCatalog.find(l => l.id === id)?.label || id
+
+function nextPair() {
+  const seen = new Set(votes.map(v => v.pairId))
+  const left = data.blindPairs.filter(p => !seen.has(p.id))
+  if (!left.length) {
+    $('reader').replaceChildren(empty(data.blindPairs.length ? 'You have judged every available pair.' : 'Blind pairs appear after the first comparison. Imported excerpts are under Imported books.'))
     return
   }
+  const pair = left[Math.floor(Math.random() * left.length)]
+  const sides = Math.random() < 0.5 ? pair.passages : [...pair.passages].reverse()
+  const passage = (side, i) => el('article', { className: 'passage' }, el('h3', {}, `Passage ${'AB'[i]}`), el('div', { className: 'text', tabIndex: 0, role: 'region', 'aria-label': `Passage ${'AB'[i]}` }, side.text))
 
-  const maxCh = Math.max(2, ...runs.flatMap(r => r.arcDecay.points.map(p => p.chapterNum)))
-  const W = 820, H = 280, padL = 48, padR = 24, padT = 20, padB = 34
-  const xOf = ch => padL + ((ch - 1) / (maxCh - 1)) * (W - padL - padR)
-  const yOf = sc => padT + ((100 - sc) / 100) * (H - padT - padB)
+  const choose = winner => {
+    const vote = { pairId: pair.id, campaignId: pair.campaignId, category: pair.category, at: new Date().toISOString(), winner: winner == null ? 'tie' : sides[winner].laneId, lanes: sides.map(s => s.laneId), readOn: null }
+    votes.push(vote)
+    const saved = keepVotes()
+    renderLedger()
+    const readOn = answer => () => { vote.readOn = answer; keepVotes(); renderLedger(); nextPair() }
+    foot.replaceChildren(
+      el('p', { className: 'lead' }, `Passage A was ${laneLabel(sides[0].laneId)}. Passage B was ${laneLabel(sides[1].laneId)}.`),
+      !saved && el('p', { className: 'note' }, 'This browser is not storing votes, so they will be lost when you leave.'),
+      el('p', {}, 'Would you keep reading the one you preferred?'),
+      el('div', { className: 'buttons' }, el('button', { onclick: readOn(true) }, 'Yes, next pair'), el('button', { onclick: readOn(false) }, 'No, next pair')))
+  }
+  const foot = el('div', { className: 'vote' }, el('div', { className: 'buttons' },
+    el('button', { onclick: () => choose(0) }, 'Passage A is better'), el('button', { onclick: () => choose(1) }, 'Passage B is better'), el('button', { onclick: () => choose(null) }, 'No preference')))
+  $('reader').replaceChildren(el('p', {}, el('b', {}, pair.category), ` ${pair.brief}`), el('div', { className: 'pair' }, ...sides.map(passage)), foot)
+}
 
-  const gridLines = [0, 25, 50, 75, 100].map(v => {
-    const y = yOf(v)
-    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#2b333f" stroke-dasharray="3 4" />
-            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#8b949e" font-size="11">${v}</text>`
-  }).join('')
+function renderLedger() {
+  if (!votes.length) return $('ledger').replaceChildren()
+  const lanes = [...new Set(votes.flatMap(v => v.lanes))]
+  const rows = lanes.map(id => {
+    const met = votes.filter(v => v.lanes.includes(id))
+    const won = met.filter(v => v.winner === id)
+    return [laneLabel(id), `${won.length} of ${met.length}`, `${won.filter(v => v.readOn === true).length} of ${won.filter(v => v.readOn != null).length}`]
+  })
+  $('ledger').replaceChildren(el('h3', {}, 'Your verdicts'), table(['Approach', 'Preferred', 'Would keep reading'], rows, 'Stored only in this browser and not added to the published results'),
+    el('div', { className: 'buttons' },
+      el('button', { onclick: () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(votes, null, 2)], { type: 'application/json' }))
+        el('a', { href: url, download: 'bookbench-votes.json' }).click()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      } }, 'Save my verdicts'),
+      el('button', { onclick: () => { votes = []; keepVotes(); renderLedger(); nextPair() } }, 'Start over')))
+}
 
-  const xLabels = Array.from({ length: maxCh }, (_, i) => i + 1).map(ch =>
-    `<text x="${xOf(ch)}" y="${H - 10}" text-anchor="middle" fill="#8b949e" font-size="11">Ch ${ch}</text>`
-  ).join('')
+// ------------------------------------------------------------------- timeline
 
-  const series = runs.map((r, idx) => {
-    const color = COLORS[idx % COLORS.length]
-    const pts = r.arcDecay.points
-    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.chapterNum).toFixed(1)} ${yOf(p.craftScore).toFixed(1)}`).join(' ')
-    const dots = pts.map(p => `<circle cx="${xOf(p.chapterNum).toFixed(1)}" cy="${yOf(p.craftScore).toFixed(1)}" r="4.5" fill="${color}" />`).join('')
-    return `${pts.length > 1 ? `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" />` : ''}${dots}`
-  }).join('')
+function renderTimeline() {
+  const series = [
+    ...data.runs.map(r => ({ label: r.title, sub: r.modelLabel, decay: r.arcDecay })),
+    ...(campaign?.lanes || []).map(l => ({ label: l.label, sub: 'Eight chapter novella', decay: l.endurance })),
+  ].filter(s => s.decay?.points.length)
+  if (!series.length) { $('chart-key').replaceChildren(); return $('chart').replaceChildren(empty('No chapters have been measured yet.')) }
 
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Arc decay craft score chart">${gridLines}${xLabels}${series}</svg>`
-
-  legend.replaceChildren(...runs.map((r, idx) => {
-    const card = document.createElement('div')
-    card.className = 'card'
-    card.style.borderLeft = `4px solid ${COLORS[idx % COLORS.length]}`
-    const h = document.createElement('strong')
-    h.textContent = `${r.modelLabel} · ${r.title}`
-    const p = document.createElement('p')
-    p.className = 'muted'
-    const delta = r.arcDecay.decayDelta
-    p.textContent = `Endurance ${fmt(r.arcDecay.enduranceScore)} · Decay ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} · ${r.chapterCount} ch (${r.totalWords.toLocaleString()} words)`
-    card.append(h, p)
-    return card
+  const last = Math.max(8, ...series.flatMap(s => s.decay.points.map(p => p.chapterNum)))
+  const W = 860, H = 300, L = 40, R = 16, T = 16, B = 34
+  const x = n => L + ((n - 1) / (last - 1)) * (W - L - R)
+  const y = v => T + ((100 - v) / 100) * (H - T - B)
+  const step = Math.ceil(last / 16)
+  const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Surface statistics by chapter. The same figures are listed below the chart.' },
+    ...[0, 25, 50, 75, 100].flatMap(v => [svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid-line' }), svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, String(v))]),
+    ...Array.from({ length: last }, (_, i) => i + 1).filter(n => (n - 1) % step === 0).map(n => svg('text', { x: x(n), y: H - 10, 'text-anchor': 'middle' }, String(n))),
+    ...series.flatMap((s, i) => {
+      const color = COLORS[i % COLORS.length], points = s.decay.points
+      const line = points.length > 1 ? [svg('polyline', { points: points.map(p => `${x(p.chapterNum)},${y(p.craftScore)}`).join(' '), fill: 'none', stroke: color, 'stroke-width': 2.5 })] : []
+      return [...line, ...points.map(p => svg('circle', { cx: x(p.chapterNum), cy: y(p.craftScore), r: 4.5, fill: color }))]
+    }))
+  $('chart').replaceChildren(chart)
+  $('chart-key').replaceChildren(...series.map((s, i) => {
+    const d = s.decay
+    const change = known(d.decayDelta) ? ` Closing chapters moved ${d.decayDelta > 0 ? '+' : ''}${d.decayDelta.toFixed(1)} from the opening.` : ''
+    return el('li', { style: `--key:${COLORS[i % COLORS.length]}` }, el('strong', {}, s.label), ` ${s.sub}. Chapter figures ${d.points.map(p => p.craftScore.toFixed(1)).join(', ')}.${change} ${d.reason || `Endurance ${score(d.enduranceScore)}.`}`)
   }))
 }
 
-function renderGallery() {
-  const grid = document.getElementById('gallery-grid')
-  const runs = (state.data.runs || []).filter(r => r.publicContentIncluded && (r.publicExcerpts?.length || r.publicMedia?.length))
-  if (!runs.length) {
-    const p = document.createElement('p')
-    p.className = 'muted'
-    p.textContent = 'No public excerpts or media clips published yet. Export runs with --public-excerpt to populate the blind gallery.'
-    grid.replaceChildren(p)
-    return
+// -------------------------------------------------------------------- planner
+
+function renderPlan() {
+  const form = $('plan-form')
+  if (!form.checkValidity()) return $('plan').replaceChildren(empty('Enter a chapter count from 1 to 200 and a call budget of at least 1.'))
+  const chapters = Number(form.chapters.value), budget = Number(form.budget.value)
+  const lanes = data.laneCatalog.map(l => ({ ...l, categories: campaign?.lanes.find(c => c.id === l.id)?.categories || [] }))
+  const plan = planStudio({ lanes, genre: form.genre.value, chapters, budget })
+  const nodes = []
+  if (budget < plan.minimumCalls) nodes.push(el('p', { className: 'lead' }, `This book needs at least ${plan.minimumCalls} calls, one for each chapter.`))
+  else if (plan.pick) nodes.push(el('p', { className: 'lead' }, `${plan.pick.label} is the best supported choice at ${count(plan.pick.calls)} calls.`), el('p', { className: 'note' }, 'When two approaches land within 5 points, the cheaper one is recommended.'))
+  else nodes.push(el('p', { className: 'lead' }, 'There is not enough evidence to recommend an approach for this kind of book yet.'), el('p', { className: 'note' }, 'The costs below are exact. The quality column fills in as campaigns finish.'))
+  if (plan.mix) nodes.push(el('p', {}, `Your budget can also cover a council on ${plan.mix.council.length === 1 ? 'chapter' : 'chapters'} ${plan.mix.council.join(', ')} with one model writing the rest, for ${count(plan.mix.calls)} calls. Those are the opening, ending and midpoint first, then the rest in order. This split is a suggestion and has not been tested.`))
+  nodes.push(el('div', { className: 'scroll' }, table(['Approach', 'Calls', 'Within budget', 'Fit for this book', 'Evidence covered'],
+    plan.options.map(o => [o.label, count(o.calls), o.affordable ? 'Yes' : 'No', score(o.fit), percent(o.coverage)]), 'Every approach for this book')))
+  $('plan').replaceChildren(...nodes)
+}
+
+// ------------------------------------------------------------- imported books
+
+const STATUS = { measured: 'Measured', judged: 'Judged', telemetry: 'Statistics only', insufficient: 'Too little evidence', missing: 'Not tested' }
+
+function renderBooks() {
+  const track = $('track').value
+  const inTrack = r => track === 'all' || r.track === track
+  const runs = data.runs.filter(inTrack), rows = data.matrix.filter(inTrack)
+  const total = runs.reduce((n, r) => n + r.totalWords, 0)
+  $('books-summary').textContent = `${plural(runs.length, 'book')}, ${plural(rows.length, 'model')} and ${plural(total, 'word')} in this view. Listed alphabetically, because this evidence cannot support a ranking.`
+  $('matrix').replaceChildren(rows.length
+    ? table(['Model', ...data.roles.map(r => r.label), 'Surface statistics', 'Words'], rows.map(row => [
+      row.label, ...data.roles.map(({ id }) => {
+        const e = row.roles[id]
+        return known(e.score) ? el('span', {}, el('b', {}, score(e.score)), el('span', { className: 'note' }, `${STATUS[e.status]}, ${e.n}`)) : el('span', { className: 'note' }, STATUS[e.status])
+      }), score(row.proseTelemetry), count(row.totalWords)]), 'What each model has been tested on')
+    : empty('Nothing has been imported for this track.'))
+  $('excerpts').replaceChildren(...runs.filter(r => r.excerpts.length || r.media.length).map(r => el('article', { className: 'book' },
+    el('h3', {}, r.title), el('p', { className: 'note' }, `${r.modelLabel}. ${plural(r.chapterCount, 'chapter')} tested${known(r.chaptersOutlined) ? ` of ${r.chaptersOutlined} outlined` : ''}.`),
+    ...r.excerpts.map((e, i) => el('details', { open: i === 0 }, el('summary', {}, `Chapter ${e.chapterNum}. ${e.title}`), el('div', { className: 'text' }, e.text))),
+    ...r.media.map(m => el('figure', {},
+      m.kind === 'audio' ? el('audio', { controls: true, src: m.src }) : m.kind === 'video' ? el('video', { controls: true, src: m.src }) : el('img', { src: m.src, alt: m.caption || 'Comic panel', loading: 'lazy' }),
+      m.caption && el('figcaption', {}, m.caption))))))
+}
+
+// -------------------------------------------------------------------- history
+
+function renderHistory() {
+  const day = iso => iso.slice(0, 10)
+  const entries = [
+    ...data.campaigns.map(c => ({ date: day(c.createdAt), title: `Campaign ${c.id}`, text: `${c.answer.text} It used assignment set ${c.suiteVersion} with ${plural(c.trials, 'trial')} and was judged by ${c.judges.join(' and ')}.${c.complete ? '' : ' The campaign is unfinished.'}`, campaign: c })),
+    ...data.corrections.map(c => ({ ...c, title: `Correction. ${c.title}` })),
+  ].sort((a, b) => b.date.localeCompare(a.date))
+  $('log').replaceChildren(el('ol', { className: 'log' }, ...entries.map(e => el('li', {}, el('time', { dateTime: e.date }, e.date), el('div', {}, el('h3', {}, e.title), el('p', {}, e.text),
+    e.campaign && el('button', { onclick: () => { pickCampaign(e.campaign.id); openTab('council', true) } }, 'Replay this campaign'))))))
+}
+
+// ---------------------------------------------------------------------- shell
+
+function pickCampaign(id) {
+  campaign = data.campaigns.find(c => c.id === id) || null
+  if (campaign) $('campaign').value = campaign.id
+  renderCouncil(); renderCards(); renderTimeline(); renderPlan()
+}
+
+const tabs = [...document.querySelectorAll('[role=tab]')]
+function openTab(id, focus = false) {
+  const target = tabs.find(t => t.getAttribute('aria-controls') === id) || tabs[0]
+  for (const t of tabs) {
+    const on = t === target
+    t.setAttribute('aria-selected', String(on))
+    t.tabIndex = on ? 0 : -1
+    $(t.getAttribute('aria-controls')).hidden = !on
   }
-
-  grid.replaceChildren(...runs.map((r, idx) => {
-    const card = document.createElement('article')
-    card.className = 'card'
-    const showIdentity = !state.blind || state.revealed.has(r.runId)
-    const label = showIdentity ? `${r.modelLabel} (${r.provider})` : `Blind Draft ${String.fromCharCode(65 + idx)}`
-
-    const top = document.createElement('div')
-    top.className = 'meta-row'
-    const h = document.createElement('strong')
-    h.textContent = label
-    const tag = document.createElement('span')
-    tag.textContent = `${r.title} · ${r.mode.toUpperCase()} · ${r.totalWords.toLocaleString()} words`
-    top.append(h, tag)
-    card.append(top)
-
-    if (r.publicExcerpts?.length) {
-      const ex = r.publicExcerpts[0]
-      const box = document.createElement('div')
-      box.className = 'excerpt-box'
-      box.textContent = `${ex.title}\n\n${ex.excerpt}`
-      card.append(box)
-    }
-
-    for (const m of r.publicMedia || []) {
-      if (m.kind === 'audio') {
-        const audio = document.createElement('audio')
-        audio.controls = true
-        audio.src = m.src
-        card.append(audio)
-      } else if (m.kind === 'comic_panel') {
-        const img = document.createElement('img')
-        img.src = m.src
-        img.alt = m.caption || 'Comic panel'
-        img.style.width = '100%'
-        img.style.borderRadius = '8px'
-        card.append(img)
-      } else if (m.kind === 'video') {
-        const vid = document.createElement('video')
-        vid.controls = true
-        vid.src = m.src
-        vid.style.width = '100%'
-        vid.style.borderRadius = '8px'
-        card.append(vid)
-      }
-    }
-
-    const footer = document.createElement('div')
-    footer.className = 'vote-row'
-    const voteBtn = document.createElement('button')
-    voteBtn.className = 'btn'
-    voteBtn.type = 'button'
-    const votes = state.votes[r.runId] || 0
-    voteBtn.textContent = votes ? `Preferred (${votes})` : 'Prefer This Craft'
-    voteBtn.onclick = () => {
-      state.votes[r.runId] = (state.votes[r.runId] || 0) + 1
-      renderGallery()
-    }
-    const revBtn = document.createElement('button')
-    revBtn.className = 'btn'
-    revBtn.type = 'button'
-    revBtn.textContent = showIdentity ? `Score: ${fmt(r.overall)}` : 'Reveal Model'
-    revBtn.onclick = () => {
-      state.revealed.add(r.runId)
-      renderGallery()
-    }
-    footer.append(voteBtn, revBtn)
-    card.append(footer)
-    return card
-  }))
+  if (focus) target.focus()
+  target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => { history.replaceState(null, '', `#${t.getAttribute('aria-controls')}`); openTab(t.getAttribute('aria-controls')) })
+  t.addEventListener('keydown', e => {
+    const move = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+    if (move === undefined) return
+    e.preventDefault()
+    openTab(tabs[(move + tabs.length) % tabs.length].getAttribute('aria-controls'), true)
+  })
+})
+addEventListener('hashchange', () => openTab(location.hash.slice(1)))
 
-function renderQa() {
-  const grid = document.getElementById('qa-grid')
-  const runs = (state.data.runs || []).filter(r => r.qa)
-  if (!runs.length) {
-    const p = document.createElement('p')
-    p.className = 'muted'
-    p.textContent = 'No Planted-Defect Multimodal QA runs published yet.'
-    grid.replaceChildren(p)
-    return
-  }
+try {
+  const response = await fetch('data/leaderboard.json', { cache: 'no-store' })
+  if (!response.ok) throw new Error(`the server answered ${response.status}`)
+  data = await response.json()
+  $('rehearsal').hidden = !data.simulated
+  $('answer').textContent = data.answer.text
+  $('facts').replaceChildren(...[['Campaigns', data.campaigns.length], ['Blind pairs to read', data.blindPairs.length], ['Imported books', data.runs.length]].flatMap(([k, v]) => [el('div', {}, el('dt', {}, k), el('dd', {}, count(v)))]))
+  $('generated').textContent = `Updated ${new Date(data.generatedAt).toLocaleDateString('en-US', { dateStyle: 'long' })}`
 
-  grid.replaceChildren(...runs.map(r => {
-    const card = document.createElement('article')
-    card.className = 'card'
-    const q = r.qa
-    const title = document.createElement('h3')
-    title.textContent = `${r.modelLabel} · QA Score ${fmt(q.score)}`
-    const summary = document.createElement('p')
-    summary.className = 'muted'
-    summary.textContent = `Caught ${q.truePositives}/${q.plantedCount} planted bugs · Precision ${(q.precision * 100).toFixed(0)}% · Trap Avoidance ${(q.trapAvoidance * 100).toFixed(0)}%`
-    card.append(title, summary)
+  $('campaign').replaceChildren(...data.campaigns.map(c => el('option', { value: c.id }, `${c.id}, ${c.createdAt.slice(0, 10)}`)).reverse())
+  $('campaign-pick').hidden = data.campaigns.length < 2
+  $('campaign').addEventListener('change', e => pickCampaign(e.target.value))
+  $('plan-form').genre.replaceChildren(...Object.entries(GENRES).map(([value, g]) => el('option', { value }, g.label)))
+  $('plan-form').addEventListener('input', renderPlan)
+  $('plan-form').addEventListener('submit', e => e.preventDefault())
+  $('track').append(...[...new Set(data.runs.map(r => r.track))].map(t => el('option', { value: t }, t.replace('_', ' '))))
+  $('track').addEventListener('change', renderBooks)
 
-    for (const medium of ['text', 'audio', 'comic', 'video']) {
-      const total = q.totalByMedium?.[medium] || 0
-      if (!total) continue
-      const caught = q.caughtByMedium?.[medium] || 0
-      const pct = Math.round((caught / total) * 100)
-      const row = document.createElement('div')
-      row.style.marginTop = '10px'
-      row.innerHTML = `<div class="meta-row"><span>${medium.toUpperCase()}</span><span>${caught}/${total} (${pct}%)</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>`
-      card.append(row)
-    }
-    return card
-  }))
+  pickCampaign(data.answer.campaignId || data.campaigns.at(-1)?.id)
+  renderBooks(); renderHistory(); renderLedger(); nextPair()
+} catch (e) {
+  $('answer').textContent = `The results could not be loaded because ${e.message}.`
 }
-
-function bindEvents() {
-  document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab
-      document.querySelectorAll('.tab').forEach(b => {
-        b.classList.toggle('active', b === btn)
-        b.setAttribute('aria-selected', String(b === btn))
-      })
-      document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== `panel-${tab}` })
-    })
-  })
-  document.querySelectorAll('th.sortable').forEach(th => {
-    th.addEventListener('click', () => {
-      state.sortKey = th.dataset.sort
-      document.querySelectorAll('th.sortable').forEach(h => h.classList.toggle('active-sort', h === th))
-      renderMatrix()
-    })
-  })
-  document.getElementById('track-filter').addEventListener('change', e => {
-    state.track = e.target.value
-    renderMatrix()
-  })
-  document.getElementById('toggle-blind').addEventListener('click', e => {
-    state.blind = !state.blind
-    if (state.blind) state.revealed.clear()
-    e.target.textContent = `Blind Mode: ${state.blind ? 'ON' : 'OFF'}`
-    e.target.setAttribute('aria-pressed', String(state.blind))
-    renderGallery()
-  })
-  document.getElementById('reveal-all').addEventListener('click', () => {
-    for (const r of state.data.runs || []) state.revealed.add(r.runId)
-    renderGallery()
-  })
-}
-
-async function init() {
-  bindEvents()
-  try {
-    const res = await fetch('data/leaderboard.json', { cache: 'no-store' })
-    state.data = await res.json()
-    renderKpis(state.data)
-    renderMatrix()
-    renderDecayChart()
-    renderGallery()
-    renderQa()
-  } catch (err) {
-    document.getElementById('matrix-body').innerHTML = `<tr><td colspan="13" class="muted">Could not load data/leaderboard.json (${err.message}).</td></tr>`
-  }
-}
-
-init()
+openTab(location.hash.slice(1))

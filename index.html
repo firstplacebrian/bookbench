@@ -3,146 +3,114 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BookBench · StoryForge Full-Studio AI Benchmark</title>
+  <title>BookBench · Do AI councils write better books?</title>
+  <meta name="description" content="A results-only benchmark comparing individual AI models with a council of models on long-form writing." />
   <link rel="icon" href="assets/storyforge-icon.jpg" />
   <link rel="stylesheet" href="styles.css" />
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="hero">
-    <div class="hero-inner">
-      <div class="brand-row">
-        <img class="brand-icon" src="assets/storyforge-icon.jpg" alt="StoryForge logo" />
-        <div>
-          <span class="eyebrow">StoryForge · Results-Only Benchmark</span>
-          <h1>BookBench</h1>
-          <p class="subtitle">Full-studio AI evaluation from cold spark to finished novel, audiobook, comic book, video cut, and multimodal continuity QA.</p>
-        </div>
+    <div class="wrap brand">
+      <img src="assets/storyforge-icon.jpg" alt="" width="60" height="60" />
+      <div>
+        <h1>BookBench</h1>
+        <p>Can a council of AI models write a better book than its strongest member?</p>
       </div>
-      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+    <div class="wrap answer" aria-live="polite">
+      <h2>Current answer</h2>
+      <p id="answer">Loading results.</p>
+      <dl id="facts"></dl>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="BookBench views">
-    <button class="tab active" role="tab" aria-selected="true" data-tab="leaderboard">Casting Matrix</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="decay">Arc Decay Curves</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="gallery">Blind Proof Gallery</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="qa">Multimodal QA</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="methodology">Methodology</button>
+  <p id="rehearsal" class="rehearsal" hidden>Rehearsal. Every number and passage on this page is invented test data.</p>
+
+  <nav class="wrap tabs" role="tablist" aria-label="BookBench sections">
+    <button role="tab" id="tab-council" aria-controls="council" aria-selected="true">Council or solo</button>
+    <button role="tab" id="tab-models" aria-controls="models" aria-selected="false">Report cards</button>
+    <button role="tab" id="tab-read" aria-controls="read" aria-selected="false">Blind read</button>
+    <button role="tab" id="tab-timeline" aria-controls="timeline" aria-selected="false">Chapter timeline</button>
+    <button role="tab" id="tab-planner" aria-controls="planner" aria-selected="false">Studio planner</button>
+    <button role="tab" id="tab-books" aria-controls="books" aria-selected="false">Imported books</button>
+    <button role="tab" id="tab-history" aria-controls="history" aria-selected="false">History</button>
+    <button role="tab" id="tab-method" aria-controls="method" aria-selected="false">Method</button>
   </nav>
 
-  <main class="container">
-    <section id="panel-leaderboard" class="panel active">
-      <div class="toolbar">
-        <div>
-          <h2>Studio Casting Matrix</h2>
-          <p class="muted">Click any specialist role column to rank models by that department.</p>
-        </div>
-        <label class="filter">
-          <span>Track</span>
-          <select id="track-filter">
-            <option value="all">All tracks</option>
-            <option value="manuscript">Manuscript (Fiction)</option>
-            <option value="nonfiction">Nonfiction</option>
-            <option value="audiobook">Audiobook</option>
-            <option value="comic">Comic Book</option>
-            <option value="video">Video / Cutline</option>
-            <option value="multimodal_qa">Multimodal QA</option>
-          </select>
-        </label>
+  <main class="wrap">
+    <section id="council" role="tabpanel" aria-labelledby="tab-council">
+      <div class="head">
+        <div><h2>Council or solo</h2><p>Each bar shows how often judges preferred that approach over the council. The thin line is the range the true figure could plausibly fall in.</p></div>
+        <label id="campaign-pick" hidden>Campaign <select id="campaign"></select></label>
       </div>
-      <div class="table-wrap">
-        <table id="matrix-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Model</th>
-              <th data-sort="overall" class="sortable active-sort">Overall</th>
-              <th data-sort="ideator" class="sortable">Ideator</th>
-              <th data-sort="drafter" class="sortable">Drafter</th>
-              <th data-sort="marathoner" class="sortable">Marathoner</th>
-              <th data-sort="surgeon" class="sortable">Surgeon</th>
-              <th data-sort="narrator" class="sortable">Narrator</th>
-              <th data-sort="artist" class="sortable">Comic</th>
-              <th data-sort="director" class="sortable">Video</th>
-              <th data-sort="critic" class="sortable">QA Council</th>
-              <th>Arc Decay</th>
-              <th>Words</th>
-            </tr>
-          </thead>
-          <tbody id="matrix-body"></tbody>
-        </table>
-      </div>
+      <div id="contest"></div>
+      <div id="judging"></div>
+      <h3>By assignment</h3>
+      <div id="heatmap" class="scroll"></div>
     </section>
 
-    <section id="panel-decay" class="panel" hidden>
-      <div class="toolbar">
-        <div>
-          <h2>Long-Horizon Arc Decay</h2>
-          <p class="muted">Chapter-by-chapter craft scores showing which models hold voice &amp; density across an entire book vs. flatten out.</p>
-        </div>
-      </div>
-      <div id="decay-chart" class="chart-card"></div>
-      <div id="decay-legend" class="legend-grid"></div>
+    <section id="models" role="tabpanel" aria-labelledby="tab-models" hidden>
+      <div class="head"><div><h2>Report cards</h2><p>Where each approach does well, where it slips, and what it takes to run.</p></div></div>
+      <div id="cards" class="grid"></div>
     </section>
 
-    <section id="panel-gallery" class="panel" hidden>
-      <div class="toolbar">
-        <div>
-          <h2>Blind Side-by-Side Proof Gallery</h2>
-          <p class="muted">Read excerpts, listen to narration, inspect comic sequences, and watch video cuts blind — then reveal which model produced each run.</p>
-        </div>
-        <div class="actions">
-          <button id="toggle-blind" class="btn primary" type="button" aria-pressed="true">Blind Mode: ON</button>
-          <button id="reveal-all" class="btn" type="button">Reveal Models</button>
-        </div>
-      </div>
-      <div id="gallery-grid" class="gallery-grid"></div>
+    <section id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
+      <div class="head"><div><h2>Blind read</h2><p>Two answers to the same assignment, in random order with no names. Choose first, then see who wrote them.</p></div></div>
+      <div id="reader"></div>
+      <div id="ledger"></div>
     </section>
 
-    <section id="panel-qa" class="panel" hidden>
-      <div class="toolbar">
-        <div>
-          <h2>Planted-Defect Multimodal QA Report Cards</h2>
-          <p class="muted">Objective bug-detection recall vs. intentional-quirk trap avoidance across text, audio, comic, and video.</p>
-        </div>
-      </div>
-      <div id="qa-grid" class="qa-grid"></div>
+    <section id="timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+      <div class="head"><div><h2>Chapter timeline</h2><p>Surface statistics chapter by chapter. A falling line can show repetition creeping in. It does not measure how good the story is.</p></div></div>
+      <div id="chart"></div>
+      <ul id="chart-key" class="key"></ul>
     </section>
 
-    <section id="panel-methodology" class="panel" hidden>
-      <div class="method-grid">
-        <article class="card">
-          <h3>1. Full-Book Endurance, Not 800-Word Sprints</h3>
-          <p>Models are evaluated across multi-chapter runs (Audition Sprints and Full-Book Marathons). <strong>Arc Decay</strong> compares opening chapters against closing chapters to detect voice flattening, repetition creep, and amnesia.</p>
-        </article>
-        <article class="card">
-          <h3>2. Anti-Slop &amp; Cross-Book Homogenization</h3>
-          <p>Deterministic telemetry measures moving-window lexical diversity (MATTR), sentence-rhythm variance, AI tell-phrase density, and cross-book cliché collapse when the same model runs on unrelated Cold Sparks.</p>
-        </article>
-        <article class="card">
-          <h3>3. Surgical Revision Obedience</h3>
-          <p>Co-writing requires restraint. Models receive targeted notes plus verbatim locked lines and are scored on locked-line preservation, targeted change execution, and untouched-paragraph locality.</p>
-        </article>
-        <article class="card">
-          <h3>4. Cross-Medium Continuity</h3>
-          <p>Every StoryForge medium — audiobook narration, 6-panel comic sequences, and narration-synced video cuts — is anchored to the same Story Bible and scored for pronunciation lock, visual identity lock, timing drift, and canon fidelity.</p>
-        </article>
-        <article class="card">
-          <h3>5. No Self-Grading &amp; Planted-Defect QA</h3>
-          <p>Cross-family blind judging prevents any model family from grading itself. Council/Critic candidates are tested objectively against planted continuity defects and intentional author-quirk traps.</p>
-        </article>
-        <article class="card">
-          <h3>6. Results-Only Public Publishing</h3>
-          <p>Only sanitized metrics, Casting Matrices, and explicitly cleared public excerpts/media are exported to GitHub. StoryForge source code, prompts, and private manuscripts remain offline.</p>
-        </article>
+    <section id="planner" role="tabpanel" aria-labelledby="tab-planner" hidden>
+      <div class="head"><div><h2>Studio planner</h2><p>Describe the book and what you can spend. Costs are counted in model calls, one per chapter pass.</p></div></div>
+      <form id="plan-form" class="controls">
+        <label>Kind of book <select name="genre"></select></label>
+        <label>Chapters <input name="chapters" type="number" min="1" max="200" value="24" required /></label>
+        <label>Model calls available <input name="budget" type="number" min="1" max="10000" value="60" required /></label>
+      </form>
+      <div id="plan" aria-live="polite"></div>
+    </section>
+
+    <section id="books" role="tabpanel" aria-labelledby="tab-books" hidden>
+      <div class="head">
+        <div><h2>Imported books</h2><p id="books-summary"></p></div>
+        <label>Track <select id="track"><option value="all">All tracks</option></select></label>
       </div>
+      <div id="matrix" class="scroll"></div>
+      <div id="excerpts"></div>
+    </section>
+
+    <section id="history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="head"><div><h2>History</h2><p>Every campaign stays here with its original settings. Published mistakes stay here too.</p></div></div>
+      <div id="log"></div>
+    </section>
+
+    <section id="method" role="tabpanel" aria-labelledby="tab-method" class="prose" hidden>
+      <h2>Method</h2>
+      <h3>Everyone gets the same assignments</h3>
+      <p>Each approach answers the same set of writing problems. They cover character voice, betrayal and motive, knowledge isolation, fair puzzles, quiet scenes, endings, delayed payoff, author instructions, emotional continuity, surgical revision, contradiction repair, continuity criticism and audio adaptation. A separate eight chapter novella tests endurance.</p>
+      <h3>Code checks what has a right answer</h3>
+      <p>A puzzle has one correct digit. A locked line is either intact or changed. These checks never use a model. Text that comes back unchanged, deleted or wrongly fixed scores zero.</p>
+      <h3>Judges read blind, twice</h3>
+      <p>Judges see each pair without names, then again with the sides swapped. A judge who changes their mind when the sides swap is reacting to position, so that verdict counts as a tie. Judges outside every competing family are preferred. When none is available, one judge from each family is seated and the result is labelled a panel.</p>
+      <h3>Effort is controlled</h3>
+      <p>A council spends seven passes on each assignment and a solo model spends one. One model therefore also gets seven passes alone. If it matches the council, the gain comes from effort and the mixture of models adds nothing.</p>
+      <h3>Missing evidence stays missing</h3>
+      <p>No approach is ranked before six judged assignments. A decay trend needs four chapters and an endurance score needs eight. Nothing is filled in with a default.</p>
+      <h3>What stays private</h3>
+      <p>Only results and approved passages are published here. The engine, assignment wording, answer keys and manuscripts are private, which also keeps models from training on the answers.</p>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>Published by <strong>StoryForge</strong> · <a href="https://github.com/firstplacebrian/bookbench" target="_blank" rel="noreferrer">github.com/firstplacebrian/bookbench</a></span>
-    <span id="generated-at"></span>
+  <footer class="wrap">
+    <span>Published by StoryForge. <a href="https://github.com/firstplacebrian/bookbench">Results on GitHub</a></span>
+    <span id="generated"></span>
   </footer>
 </body>
 </html>
