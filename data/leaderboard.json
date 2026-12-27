@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "0.1.0",
+  "repository": "firstplacebrian/bookbench",
+  "generatedAt": "2026-12-27T06:01:55.734Z",
+  "roles": [
+    {
+      "id": "ideator",
+      "label": "Ideator",
+      "track": "manuscript",
+      "desc": "Originality, premise physics, and low cross-book cliché collapse."
+    },
+    {
+      "id": "architect",
+      "label": "Architect",
+      "track": "manuscript",
+      "desc": "Causal spine, escalating stakes, and structural discipline."
+    },
+    {
+      "id": "drafter",
+      "label": "Drafter",
+      "track": "manuscript",
+      "desc": "Prose aliveness, dialogue voice separation, and low AI slop."
+    },
+    {
+      "id": "marathoner",
+      "label": "Marathoner",
+      "track": "manuscript",
+      "desc": "Book-length endurance with low Arc Decay from Chapter 1 to Finale."
+    },
+    {
+      "id": "surgeon",
+      "label": "Surgeon (Editor)",
+      "track": "manuscript",
+      "desc": "Surgical revision obedience without steamrolling voice or locked lines."
+    },
+    {
+      "id": "narrator",
+      "label": "Narrator (Audio)",
+      "track": "audiobook",
+      "desc": "Full-chapter vocal consistency, pronunciation lock, and timing accuracy."
+    },
+    {
+      "id": "artist",
+      "label": "Artist (Comic)",
+      "track": "comic",
+      "desc": "Multi-panel character/prop continuity and speech-bubble economy."
+    },
+    {
+      "id": "director",
+      "label": "Director (Video)",
+      "track": "video",
+      "desc": "Narration-synced shots, anchor fidelity, and multi-shot coherence."
+    },
+    {
+      "id": "critic",
+      "label": "Multimodal Council",
+      "track": "multimodal_qa",
+      "desc": "Planted-defect recall across text, audio, comic, and video with low false alarms."
+    }
+  ],
+  "summary": {
+    "modelsEvaluated": 1,
+    "runsPublished": 1,
+    "totalWordsEvaluated": 2716,
+    "tracksCovered": [
+      "manuscript"
+    ]
+  },
+  "castingMatrix": [
+    {
+      "id": "antigravity::gemini-4-neon-high",
+      "provider": "antigravity",
+      "model": "gemini-4-neon-high",
+      "label": "Gemini 4 Neon (High)",
+      "runCount": 1,
+      "tracks": [
+        "manuscript"
+      ],
+      "overall": 85.9,
+      "roles": {
+        "ideator": 88,
+        "architect": null,
+        "drafter": 84.8,
+        "marathoner": 84.8,
+        "surgeon": null,
+        "narrator": null,
+        "artist": null,
+        "director": null,
+        "critic": null
+      },
+      "avgDecayDelta": 0,
+      "crossMediumDrift": null,
+      "homogenization": {
+        "comparedRuns": 1,
+        "sharedNames": 0,
+        "trigramOverlap": 0,
+        "originalityScore": null
+      },
+      "totalWords": 2716,
+      "totalRetries": 0,
+      "billing": "subscription"
+    }
+  ],
+  "runs": [
+    {
+      "runId": "sf-the-glass-switchboard-ef8b3b0280",
+      "title": "The Glass Switchboard",
+      "seedType": "storyforge-pilot",
+      "provider": "antigravity",
+      "model": "gemini-4-neon-high",
+      "modelLabel": "Gemini 4 Neon (High)",
+      "track": "manuscript",
+      "mode": "sprint",
+      "createdAt": "2026-12-25T20:48:36.355Z",
+      "publicContentIncluded": true,
+      "overall": 85.9,
+      "roles": {
+        "ideator": 88,
+        "architect": null,
+        "drafter": 84.8,
+        "marathoner": 84.8,
+        "surgeon": null,
+        "narrator": null,
+        "artist": null,
+        "director": null,
+        "critic": null
+      },
+      "totalWords": 2716,
+      "chapterCount": 1,
+      "arcDecay": {
+        "points": [
+          {
+            "chapterNum": 1,
+            "craftScore": 84.8,
+            "antiSlop": 76,
+            "diversity": 100,
+            "wordCount": 2716
+          }
+        ],
+        "openingAvg": 84.8,
+        "closingAvg": 84.8,
+        "decayDelta": 0,
+        "enduranceScore": 84.8
+      },
+      "crossMediumDrift": null,
+      "revision": null,
+      "audiobook": null,
+      "comic": null,
+      "video": null,
+      "qa": null,
+      "economics": {
+        "billing": "subscription",
+        "costUsd": 0,
+        "costPer10kWords": 0,
+        "durationSec": null,
+        "retries": 0,
+        "rescues": 0
+      },
+      "publicExcerpts": [
+        {
+          "chapterNum": 1,
+          "title": "Below Twenty-Nine Ten",
+          "excerpt": "At 10:32, the mainland trunk carried nothing but a dry, even hush against Maren’s right ear.\n\nShe pinched the Bakelite handset between shoulder and collarbone, seating the braided cotton cord into Trunk One until its brass collar clicked home. Across the 1958 cedar switchboard, four amber pilot lamps burned low and steady. Lemon oil rose off the cabinet, covering the wet-wool chill under the veranda doors. Every toll slip since nine stood entered in black ink—time, extension, exchange—without a blot or a crossed-out digit. Five years on Marrow Key had reduced safety to simple arithmetic: route the call, log the minute, stay unseen.\n\nA leather folio struck the brass counter rail.\n\n\"Operator.\" Clara Bellwether did not lower her voice for the high room. Her camel coat sat draped over her shoulders, collar damp from the porch. \"Seattle toll. Martin Hollis, office and residence both. If the c"
+        }
+      ],
+      "publicMedia": []
+    }
+  ]
+}

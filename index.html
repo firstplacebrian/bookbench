@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BookBench · StoryForge Full-Studio AI Benchmark</title>
+  <link rel="icon" href="assets/storyforge-icon.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand-row">
+        <img class="brand-icon" src="assets/storyforge-icon.jpg" alt="StoryForge logo" />
+        <div>
+          <span class="eyebrow">StoryForge · Results-Only Benchmark</span>
+          <h1>BookBench</h1>
+          <p class="subtitle">Full-studio AI evaluation from cold spark to finished novel, audiobook, comic book, video cut, and multimodal continuity QA.</p>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="BookBench views">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="leaderboard">Casting Matrix</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="decay">Arc Decay Curves</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="gallery">Blind Proof Gallery</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="qa">Multimodal QA</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="methodology">Methodology</button>
+  </nav>
+
+  <main class="container">
+    <section id="panel-leaderboard" class="panel active">
+      <div class="toolbar">
+        <div>
+          <h2>Studio Casting Matrix</h2>
+          <p class="muted">Click any specialist role column to rank models by that department.</p>
+        </div>
+        <label class="filter">
+          <span>Track</span>
+          <select id="track-filter">
+            <option value="all">All tracks</option>
+            <option value="manuscript">Manuscript (Fiction)</option>
+            <option value="nonfiction">Nonfiction</option>
+            <option value="audiobook">Audiobook</option>
+            <option value="comic">Comic Book</option>
+            <option value="video">Video / Cutline</option>
+            <option value="multimodal_qa">Multimodal QA</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table id="matrix-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Model</th>
+              <th data-sort="overall" class="sortable active-sort">Overall</th>
+              <th data-sort="ideator" class="sortable">Ideator</th>
+              <th data-sort="drafter" class="sortable">Drafter</th>
+              <th data-sort="marathoner" class="sortable">Marathoner</th>
+              <th data-sort="surgeon" class="sortable">Surgeon</th>
+              <th data-sort="narrator" class="sortable">Narrator</th>
+              <th data-sort="artist" class="sortable">Comic</th>
+              <th data-sort="director" class="sortable">Video</th>
+              <th data-sort="critic" class="sortable">QA Council</th>
+              <th>Arc Decay</th>
+              <th>Words</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-decay" class="panel" hidden>
+      <div class="toolbar">
+        <div>
+          <h2>Long-Horizon Arc Decay</h2>
+          <p class="muted">Chapter-by-chapter craft scores showing which models hold voice &amp; density across an entire book vs. flatten out.</p>
+        </div>
+      </div>
+      <div id="decay-chart" class="chart-card"></div>
+      <div id="decay-legend" class="legend-grid"></div>
+    </section>
+
+    <section id="panel-gallery" class="panel" hidden>
+      <div class="toolbar">
+        <div>
+          <h2>Blind Side-by-Side Proof Gallery</h2>
+          <p class="muted">Read excerpts, listen to narration, inspect comic sequences, and watch video cuts blind — then reveal which model produced each run.</p>
+        </div>
+        <div class="actions">
+          <button id="toggle-blind" class="btn primary" type="button" aria-pressed="true">Blind Mode: ON</button>
+          <button id="reveal-all" class="btn" type="button">Reveal Models</button>
+        </div>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <section id="panel-qa" class="panel" hidden>
+      <div class="toolbar">
+        <div>
+          <h2>Planted-Defect Multimodal QA Report Cards</h2>
+          <p class="muted">Objective bug-detection recall vs. intentional-quirk trap avoidance across text, audio, comic, and video.</p>
+        </div>
+      </div>
+      <div id="qa-grid" class="qa-grid"></div>
+    </section>
+
+    <section id="panel-methodology" class="panel" hidden>
+      <div class="method-grid">
+        <article class="card">
+          <h3>1. Full-Book Endurance, Not 800-Word Sprints</h3>
+          <p>Models are evaluated across multi-chapter runs (Audition Sprints and Full-Book Marathons). <strong>Arc Decay</strong> compares opening chapters against closing chapters to detect voice flattening, repetition creep, and amnesia.</p>
+        </article>
+        <article class="card">
+          <h3>2. Anti-Slop &amp; Cross-Book Homogenization</h3>
+          <p>Deterministic telemetry measures moving-window lexical diversity (MATTR), sentence-rhythm variance, AI tell-phrase density, and cross-book cliché collapse when the same model runs on unrelated Cold Sparks.</p>
+        </article>
+        <article class="card">
+          <h3>3. Surgical Revision Obedience</h3>
+          <p>Co-writing requires restraint. Models receive targeted notes plus verbatim locked lines and are scored on locked-line preservation, targeted change execution, and untouched-paragraph locality.</p>
+        </article>
+        <article class="card">
+          <h3>4. Cross-Medium Continuity</h3>
+          <p>Every StoryForge medium — audiobook narration, 6-panel comic sequences, and narration-synced video cuts — is anchored to the same Story Bible and scored for pronunciation lock, visual identity lock, timing drift, and canon fidelity.</p>
+        </article>
+        <article class="card">
+          <h3>5. No Self-Grading &amp; Planted-Defect QA</h3>
+          <p>Cross-family blind judging prevents any model family from grading itself. Council/Critic candidates are tested objectively against planted continuity defects and intentional author-quirk traps.</p>
+        </article>
+        <article class="card">
+          <h3>6. Results-Only Public Publishing</h3>
+          <p>Only sanitized metrics, Casting Matrices, and explicitly cleared public excerpts/media are exported to GitHub. StoryForge source code, prompts, and private manuscripts remain offline.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Published by <strong>StoryForge</strong> · <a href="https://github.com/firstplacebrian/bookbench" target="_blank" rel="noreferrer">github.com/firstplacebrian/bookbench</a></span>
+    <span id="generated-at"></span>
+  </footer>
+</body>
+</html>
