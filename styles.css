@@ -115,7 +115,8 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12
 @media (max-width: 580px) {
   #echoes table { font-size: 14px; }
   #echoes td .note { white-space: normal; }
-  #echoes th:first-child { width: auto; min-width: 88px; }
+  #echoes th:first-child { width: auto; min-width: 82px; }
+  #echoes tr > :last-child { padding-right: 0; }
   #echoes th { overflow-wrap: normal; }
   .echo-review dl { grid-template-columns: repeat(3, 1fr); }
 }

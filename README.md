@@ -14,7 +14,7 @@ No comparison has been run yet. This page will fill in when the first campaign f
 
 ## [Nested echoes](https://firstplacebrian.github.io/bookbench/#echoes)
 
-Can an ending change how the opening reads? Each writer gets the same opening without hints about which details might matter. A reader judges the three first drafts and two revisions in isolation. The original drafts are also the ones reviewed by the council. We compare ideas in both orders. An idea can improve, stay intact, weaken or disappear. Disagreements remain visible. A cut can help the story.
+Can an ending change how the opening reads? Each writer gets the same opening without hints about which details might matter. Two other models judge the five anonymized drafts and both revisions in isolation. The original drafts are also the ones reviewed by the council. We compare ideas in both orders. An idea can improve, stay intact, weaken or disappear. Disagreements remain visible. A cut can help the story.
 
 No completed echo study yet.
 
@@ -40,4 +40,4 @@ No completed echo study yet.
 
 This repository holds results only. The engine, prompts, answer keys and manuscripts are private.
 
-*Version 1.0.0, generated 2026-12-28T02:06:36.898Z*
+*Version 1.0.0, generated 2026-12-28T03:06:20.659Z*

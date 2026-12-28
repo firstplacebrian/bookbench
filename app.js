@@ -52,6 +52,7 @@ function contestRow(h) {
 }
 
 const BASIS = {
+  'external-panel': 'No model judged its own work. The panel shares at least one model family with the writers, so it is not fully independent.',
   neutral: 'Judges came from outside every competing model family.',
   panel: 'No fully independent judge was available, so one judge from each competing family was seated.',
   mixed: 'Some pairs had an independent judge and the rest used one judge from each family.',
@@ -122,25 +123,49 @@ const ECHO_SKILLS = [
   ['reread', 'Reread', 'Does the opening read differently afterward?'],
 ]
 
-function echoCount(row, n) {
-  return row.assessed > 0 && known(n) ? `${count(n)} of ${count(row.assessed)}` : el('span', { className: 'note' }, 'No evidence')
+function echoCount(n, total) {
+  return total > 0 && known(n) ? `${count(n)} of ${count(total)}` : el('span', { className: 'note' }, 'No evidence')
 }
 
 function echoDetails(rows) {
   const skills = ECHO_SKILLS.map(([key, name, question]) => [
     el('span', {}, name, el('span', { className: 'note' }, question)),
-    ...rows.map(r => echoCount(r, r.hits[key])),
+    ...rows.map(r => echoCount(r.hits[key], r.assessed)),
   ])
   return el('details', {}, el('summary', {}, 'All eight capabilities'),
     rows.length
       ? el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Capabilities by approach' },
-        table(['Capability', ...rows.map(r => r.label)], [...skills, ['Disputed nesting', ...rows.map(r => echoCount(r, r.disputed))]],
+        table(['Capability', ...rows.map(r => r.label)], [...skills, ['Disputed nesting', ...rows.map(r => echoCount(r.disputed, r.assessed))]],
           'Cases earning credit out of cases assessed for each approach. The last row shows unresolved judgments.'))
       : el('dl', { className: 'echo-guide' }, ...ECHO_SKILLS.flatMap(([, name, question]) => [el('dt', {}, name), el('dd', {}, question)])))
 }
 
+const outcomes = [['improved', 'Improved', 'good'], ['kept', 'Kept'], ['weakened', 'Weakened', 'fair'], ['lost', 'Lost'], ['disputed', 'Disputed']]
+
+function echoSummary(changes) {
+  const totals = new Map()
+  const ideas = c => outcomes.reduce((sum, [key]) => sum + c[key], 0)
+  for (const c of changes) {
+    const key = JSON.stringify([c.source, c.team])
+    if (!totals.has(key)) totals.set(key, { source: c.source, team: c.team, all: 0, nested: 0, improved: 0, lost: 0, innerLost: 0 })
+    const row = totals.get(key)
+    row.all += ideas(c)
+    row.improved += c.improved
+    row.lost += c.lost
+    if (c.nested && known(c.innerLost)) {
+      row.nested += ideas(c.nested)
+      row.innerLost += c.innerLost
+    }
+  }
+  return el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Revision outcomes by source' },
+    table(['Source model', 'Improved', 'Lost', 'Inner meaning dropped'],
+      [...totals.values()].map(r => [
+        el('span', {}, r.source, el('span', { className: 'note' }, r.team)),
+        echoCount(r.improved, r.all), echoCount(r.lost, r.all), echoCount(r.innerLost, r.nested),
+      ]), 'Across all assignments and trials, improved and lost use all tracked ideas, including disputed ones. The last column uses only nested ideas.'))
+}
+
 function echoChanges(changes) {
-  const outcomes = [['improved', 'Improved', 'good'], ['kept', 'Kept'], ['weakened', 'Weakened', 'fair'], ['lost', 'Lost', 'poor'], ['disputed', 'Disputed']]
   const cases = new Map()
   for (const change of changes) {
     const key = `${change.caseNo}/${change.trial}`
@@ -154,7 +179,7 @@ function echoChanges(changes) {
       ...group.map(c => el('div', { className: 'echo-review' },
         el('div', {}, el('strong', {}, c.source), el('span', { className: 'note' }, c.team),
           c.nested && outcomes.some(([k]) => c.nested[k]) && el('span', { className: 'note' }, 'Nested · ' + outcomes.filter(([k]) => c.nested[k]).map(([k]) => c.nested[k] + ' ' + k).join(', ')),
-          c.innerLost > 0 && el('span', { className: 'note' }, 'Outer idea kept, inner meaning lost in ' + plural(c.innerLost, 'case') + '.')),
+          c.innerLost > 0 && el('span', { className: 'note' }, 'Inner meaning dropped from ' + plural(c.innerLost, 'idea') + '.')),
         outcomes.some(([key]) => c[key] > 0)
           ? el('dl', {}, ...[['reviewed', 'Reviewed'], ...outcomes].map(([key, label, color]) =>
             el('div', {}, el('dt', {}, label), el('dd', { className: color && c[key] > 0 ? color : '' }, count(c[key])))))
@@ -170,16 +195,19 @@ function renderEchoes(e) {
     e?.simulated && el('p', { className: 'rehearsal' }, 'Rehearsal only. These invented results say nothing about model performance.'),
     el('h3', {}, 'Which models found nested echoes on their own?'),
     rows.length > 0 && el('p', { className: 'note' }, `${plural(e.cases, 'case')} assigned, counting each trial separately. `,
-      e.judges.length ? `${BASIS[e.basis]} ${e.judges.length === 1 ? 'Judge' : 'Judges'} · ${e.judges.join(' and ')}.` : 'No judges recorded.'),
+      e.judges.length ? `${BASIS[e.basis] || 'Judge independence is unknown.'} ${e.judges.length === 1 ? 'Judge' : 'Judges'} · ${e.judges.join(' and ')}.` : 'No judges recorded.'),
     solo.length
       ? el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Solo discoveries' },
         table(['Solo model', 'Echo', 'Nested echo', 'Disputed nesting'],
-          solo.map(r => [r.label, echoCount(r, r.hits.echo), el('strong', { className: 'fair' }, echoCount(r, r.hits.nested)), echoCount(r, r.disputed)]),
+          solo.map(r => [r.label, echoCount(r.hits.echo, r.assessed), el('strong', { className: 'fair' }, echoCount(r.hits.nested, r.assessed)), echoCount(r.disputed, r.assessed)]),
           'Each count is out of cases assessed for that model. When judges disagree, the case still counts but the model gets no credit for that skill.'))
       : empty('No solo results yet. Writers get the same opening without clues about what to bring back. Judges read each story in isolation before comparing drafts.'),
     echoDetails(rows),
     el('h3', {}, 'Where did the council improve or lose ideas?'),
-    el('p', { className: 'note' }, 'Each row follows the same first draft into revision. Reviewed counts ideas explicitly noted in review. Lost means the idea disappeared, even if the cut helped. A split verdict stays disputed.'),
+    el('p', {}, 'Lost means the whole idea disappeared. A cut can help the story. When the outer idea survives but the inner meaning drops out, the idea counts as weakened.'),
+    changes.length > 0 && echoSummary(changes),
+    changes.length > 0 && el('h3', {}, 'By assignment'),
+    changes.length > 0 && el('p', { className: 'note' }, 'Reviewed counts only ideas mentioned in review. Judges also track ideas the reviewers missed. A split verdict stays disputed.'),
     ...(changes.length ? echoChanges(changes) : [empty('No reviews to compare yet. Judges track whether each idea improved, stayed intact, weakened or disappeared.')]))
 }
 

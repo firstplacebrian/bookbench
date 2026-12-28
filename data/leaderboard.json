@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "firstplacebrian/bookbench",
-  "generatedAt": "2026-12-28T02:06:36.898Z",
+  "generatedAt": "2026-12-28T03:06:20.659Z",
   "simulated": false,
   "answer": {
     "verdict": "untested",
@@ -85,6 +85,14 @@
       "kind": "solo",
       "members": [
         "GPT-6.3 Astra"
+      ]
+    },
+    {
+      "id": "solo-sonnet",
+      "label": "Claude Sonnet 5.6",
+      "kind": "solo",
+      "members": [
+        "Claude Sonnet 5.6"
       ]
     },
     {
