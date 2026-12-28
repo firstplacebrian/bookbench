@@ -18,7 +18,7 @@ Can an ending change how the opening reads? Each writer gets the same opening wi
 
 Each text gets five votes. At least three judges must cite the same transformation for a skill to earn credit. Each judge then compares versions in both orders. An idea can improve, stay intact, weaken or disappear. A verdict stays disputed unless at least three judges each reach the same conclusion in both orders. A cut can help the story.
 
-No completed echo study yet.
+Assessed cases including trials - 6. These findings are separate from the ranking.
 
 ## Imported books
 
@@ -42,4 +42,4 @@ No completed echo study yet.
 
 This repository holds results only. The engine, prompts, answer keys and manuscripts are private.
 
-*Version 1.0.0, generated 2026-12-28T03:43:15.697Z*
+*Version 1.0.0, generated 2026-12-28T05:50:16.978Z*

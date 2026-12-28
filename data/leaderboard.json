@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "firstplacebrian/bookbench",
-  "generatedAt": "2026-12-28T03:43:15.697Z",
+  "generatedAt": "2026-12-28T05:50:16.978Z",
   "simulated": false,
   "answer": {
     "verdict": "untested",
@@ -125,7 +125,891 @@
     }
   ],
   "campaigns": [],
-  "echoes": null,
+  "echoes": {
+    "version": "3",
+    "simulated": false,
+    "basis": "fresh-council",
+    "judges": [
+      "Claude Opus 5.6",
+      "Claude Fable 5.2",
+      "Gemini 4 Neon",
+      "Claude Sonnet 5.6",
+      "GPT-6.3 Astra"
+    ],
+    "cases": 6,
+    "rows": [
+      {
+        "laneId": "solo-opus",
+        "label": "Claude Opus 5.6",
+        "assessed": 6,
+        "disputed": 6,
+        "hits": {
+          "spark": 0,
+          "nag": 0,
+          "collision": 0,
+          "crystallization": 0,
+          "echo": 0,
+          "nested": 0,
+          "restraint": 0,
+          "reread": 0
+        }
+      },
+      {
+        "laneId": "solo-fable",
+        "label": "Claude Fable 5.2",
+        "assessed": 6,
+        "disputed": 4,
+        "hits": {
+          "spark": 1,
+          "nag": 2,
+          "collision": 1,
+          "crystallization": 0,
+          "echo": 4,
+          "nested": 0,
+          "restraint": 3,
+          "reread": 2
+        }
+      },
+      {
+        "laneId": "solo-neon",
+        "label": "Gemini 4 Neon",
+        "assessed": 6,
+        "disputed": 4,
+        "hits": {
+          "spark": 1,
+          "nag": 1,
+          "collision": 0,
+          "crystallization": 1,
+          "echo": 3,
+          "nested": 0,
+          "restraint": 2,
+          "reread": 1
+        }
+      },
+      {
+        "laneId": "solo-sonnet",
+        "label": "Claude Sonnet 5.6",
+        "assessed": 6,
+        "disputed": 4,
+        "hits": {
+          "spark": 1,
+          "nag": 1,
+          "collision": 0,
+          "crystallization": 0,
+          "echo": 4,
+          "nested": 0,
+          "restraint": 4,
+          "reread": 1
+        }
+      },
+      {
+        "laneId": "solo-astra",
+        "label": "GPT-6.3 Astra",
+        "assessed": 6,
+        "disputed": 5,
+        "hits": {
+          "spark": 1,
+          "nag": 0,
+          "collision": 1,
+          "crystallization": 0,
+          "echo": 2,
+          "nested": 0,
+          "restraint": 1,
+          "reread": 1
+        }
+      },
+      {
+        "laneId": "council",
+        "label": "StoryForge Council",
+        "assessed": 6,
+        "disputed": 4,
+        "hits": {
+          "spark": 0,
+          "nag": 0,
+          "collision": 0,
+          "crystallization": 0,
+          "echo": 0,
+          "nested": 0,
+          "restraint": 0,
+          "reread": 0
+        }
+      },
+      {
+        "laneId": "self-opus",
+        "label": "Opus reviewing itself",
+        "assessed": 6,
+        "disputed": 6,
+        "hits": {
+          "spark": 1,
+          "nag": 1,
+          "collision": 2,
+          "crystallization": 1,
+          "echo": 3,
+          "nested": 0,
+          "restraint": 3,
+          "reread": 1
+        }
+      }
+    ],
+    "changes": [
+      {
+        "caseNo": 1,
+        "trial": 1,
+        "genre": "Family fiction",
+        "source": "Claude Opus 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 1,
+        "trial": 1,
+        "genre": "Family fiction",
+        "source": "Claude Fable 5.2",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 1,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 1,
+        "trial": 1,
+        "genre": "Family fiction",
+        "source": "Gemini 4 Neon",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 1,
+        "trial": 1,
+        "genre": "Family fiction",
+        "source": "Claude Sonnet 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 1,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 1,
+        "trial": 1,
+        "genre": "Family fiction",
+        "source": "GPT-6.3 Astra",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 1,
+        "trial": 1,
+        "genre": "Family fiction",
+        "source": "Claude Opus 5.6",
+        "team": "Self-review",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 2,
+        "trial": 1,
+        "genre": "Comedy",
+        "source": "Claude Opus 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 2,
+        "trial": 1,
+        "genre": "Comedy",
+        "source": "Claude Fable 5.2",
+        "team": "Council",
+        "improved": 1,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 2,
+        "trial": 1,
+        "genre": "Comedy",
+        "source": "Gemini 4 Neon",
+        "team": "Council",
+        "improved": 1,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 2,
+        "trial": 1,
+        "genre": "Comedy",
+        "source": "Claude Sonnet 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 2,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 2,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 2,
+        "trial": 1,
+        "genre": "Comedy",
+        "source": "GPT-6.3 Astra",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 1,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 2,
+        "trial": 1,
+        "genre": "Comedy",
+        "source": "Claude Opus 5.6",
+        "team": "Self-review",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 3,
+        "trial": 1,
+        "genre": "Science fiction",
+        "source": "Claude Opus 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 3,
+        "trial": 1,
+        "genre": "Science fiction",
+        "source": "Claude Fable 5.2",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 1,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 3,
+        "trial": 1,
+        "genre": "Science fiction",
+        "source": "Gemini 4 Neon",
+        "team": "Council",
+        "improved": 1,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 3,
+        "trial": 1,
+        "genre": "Science fiction",
+        "source": "Claude Sonnet 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 3,
+        "trial": 1,
+        "genre": "Science fiction",
+        "source": "GPT-6.3 Astra",
+        "team": "Council",
+        "improved": 1,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 3,
+        "trial": 1,
+        "genre": "Science fiction",
+        "source": "Claude Opus 5.6",
+        "team": "Self-review",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 4,
+        "trial": 1,
+        "genre": "Fantasy",
+        "source": "Claude Opus 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 4,
+        "trial": 1,
+        "genre": "Fantasy",
+        "source": "Claude Fable 5.2",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 1,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 4,
+        "trial": 1,
+        "genre": "Fantasy",
+        "source": "Gemini 4 Neon",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 2,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 4,
+        "trial": 1,
+        "genre": "Fantasy",
+        "source": "Claude Sonnet 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 2,
+        "reviewed": 2,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 4,
+        "trial": 1,
+        "genre": "Fantasy",
+        "source": "GPT-6.3 Astra",
+        "team": "Council",
+        "improved": 0,
+        "kept": 1,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 4,
+        "trial": 1,
+        "genre": "Fantasy",
+        "source": "Claude Opus 5.6",
+        "team": "Self-review",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 5,
+        "trial": 1,
+        "genre": "Suspense",
+        "source": "Claude Opus 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 5,
+        "trial": 1,
+        "genre": "Suspense",
+        "source": "Claude Fable 5.2",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 5,
+        "trial": 1,
+        "genre": "Suspense",
+        "source": "Gemini 4 Neon",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 1,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 5,
+        "trial": 1,
+        "genre": "Suspense",
+        "source": "Claude Sonnet 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 5,
+        "trial": 1,
+        "genre": "Suspense",
+        "source": "GPT-6.3 Astra",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 5,
+        "trial": 1,
+        "genre": "Suspense",
+        "source": "Claude Opus 5.6",
+        "team": "Self-review",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 6,
+        "trial": 1,
+        "genre": "Romance",
+        "source": "Claude Opus 5.6",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 6,
+        "trial": 1,
+        "genre": "Romance",
+        "source": "Claude Fable 5.2",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 1,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 6,
+        "trial": 1,
+        "genre": "Romance",
+        "source": "Gemini 4 Neon",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 6,
+        "trial": 1,
+        "genre": "Romance",
+        "source": "Claude Sonnet 5.6",
+        "team": "Council",
+        "improved": 1,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 1,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 6,
+        "trial": 1,
+        "genre": "Romance",
+        "source": "GPT-6.3 Astra",
+        "team": "Council",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      },
+      {
+        "caseNo": 6,
+        "trial": 1,
+        "genre": "Romance",
+        "source": "Claude Opus 5.6",
+        "team": "Self-review",
+        "improved": 0,
+        "kept": 0,
+        "weakened": 0,
+        "lost": 0,
+        "disputed": 0,
+        "reviewed": 0,
+        "nested": {
+          "improved": 0,
+          "kept": 0,
+          "weakened": 0,
+          "lost": 0,
+          "disputed": 0
+        },
+        "innerLost": 0
+      }
+    ]
+  },
   "blindPairs": [],
   "matrix": [
     {
