@@ -52,7 +52,7 @@ function contestRow(h) {
 }
 
 const BASIS = {
-  'external-panel': 'No model judged its own work. The panel shares at least one model family with the writers, so it is not fully independent.',
+  'fresh-council': 'The five writers judge in fresh blind sessions. They may still favor a familiar style, including their own.',
   neutral: 'Judges came from outside every competing model family.',
   panel: 'No fully independent judge was available, so one judge from each competing family was seated.',
   mixed: 'Some pairs had an independent judge and the rest used one judge from each family.',
@@ -188,6 +188,8 @@ function echoChanges(changes) {
 }
 
 function renderEchoes(e) {
+  // An older cached export belongs to a different judging method.
+  if (e && (e.version !== '3' || e.basis !== 'fresh-council' || e.judges?.length !== 5)) e = null
   const rows = e?.rows || []
   const solo = rows.filter(r => r.laneId.startsWith('solo-'))
   const changes = rows.length ? e.changes || [] : []
@@ -195,19 +197,19 @@ function renderEchoes(e) {
     e?.simulated && el('p', { className: 'rehearsal' }, 'Rehearsal only. These invented results say nothing about model performance.'),
     el('h3', {}, 'Which models found nested echoes on their own?'),
     rows.length > 0 && el('p', { className: 'note' }, `${plural(e.cases, 'case')} assigned, counting each trial separately. `,
-      e.judges.length ? `${BASIS[e.basis] || 'Judge independence is unknown.'} ${e.judges.length === 1 ? 'Judge' : 'Judges'} · ${e.judges.join(' and ')}.` : 'No judges recorded.'),
+      `${BASIS[e.basis]} Judges · ${e.judges.join(', ')}.`),
     solo.length
       ? el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Solo discoveries' },
         table(['Solo model', 'Echo', 'Nested echo', 'Disputed nesting'],
           solo.map(r => [r.label, echoCount(r.hits.echo, r.assessed), el('strong', { className: 'fair' }, echoCount(r.hits.nested, r.assessed)), echoCount(r.disputed, r.assessed)]),
-          'Each count is out of cases assessed for that model. When judges disagree, the case still counts but the model gets no credit for that skill.'))
+          'Each count is out of cases assessed for that model. Credit requires at least three of five judges to cite the same transformation. Disputed cases stay in the total.'))
       : empty('No solo results yet. Writers get the same opening without clues about what to bring back. Judges read each story in isolation before comparing drafts.'),
     echoDetails(rows),
     el('h3', {}, 'Where did the council improve or lose ideas?'),
     el('p', {}, 'Lost means the whole idea disappeared. A cut can help the story. When the outer idea survives but the inner meaning drops out, the idea counts as weakened.'),
     changes.length > 0 && echoSummary(changes),
     changes.length > 0 && el('h3', {}, 'By assignment'),
-    changes.length > 0 && el('p', { className: 'note' }, 'Reviewed counts only ideas mentioned in review. Judges also track ideas the reviewers missed. A split verdict stays disputed.'),
+    changes.length > 0 && el('p', { className: 'note' }, 'Reviewed counts only ideas mentioned in review. Judges also track ideas the reviewers missed. A verdict stays disputed unless at least three judges agree in both orders.'),
     ...(changes.length ? echoChanges(changes) : [empty('No reviews to compare yet. Judges track whether each idea improved, stayed intact, weakened or disappeared.')]))
 }
 

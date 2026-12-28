@@ -14,7 +14,9 @@ No comparison has been run yet. This page will fill in when the first campaign f
 
 ## [Nested echoes](https://firstplacebrian.github.io/bookbench/#echoes)
 
-Can an ending change how the opening reads? Each writer gets the same opening without hints about which details might matter. Two other models judge the five anonymized drafts and both revisions in isolation. The original drafts are also the ones reviewed by the council. We compare ideas in both orders. An idea can improve, stay intact, weaken or disappear. Disagreements remain visible. A cut can help the story.
+Can an ending change how the opening reads? Each writer gets the same opening without hints about which details might matter. The council reviews the five original drafts. The same five models judge those drafts and both revisions in fresh blind sessions without author names, writing history or previous votes. They can still favor a familiar style, including their own.
+
+Each text gets five votes. At least three judges must cite the same transformation for a skill to earn credit. Each judge then compares versions in both orders. An idea can improve, stay intact, weaken or disappear. A verdict stays disputed unless at least three judges each reach the same conclusion in both orders. A cut can help the story.
 
 No completed echo study yet.
 
@@ -28,7 +30,7 @@ No completed echo study yet.
 
 1. Every approach gets the same assignments. They cover voice, delayed payoff, emotional continuity, fair puzzles, author instructions, contradiction repair, surgical edits and adaptation.
 2. Objective checks run in code wherever a right answer exists.
-3. Judges see each pair twice with the sides swapped and never see a name. A judge who changes their mind when the sides swap is counted as a tie.
+3. In the main comparison, judges see each pair twice with the sides swapped and never see a name. A judge who changes their mind when the sides swap is counted as a tie.
 4. One model also gets the same number of passes as the council. Without that control, a council win could simply mean that more effort helps.
 5. No approach is ranked before six judged assignments. Missing evidence is shown as missing.
 
@@ -40,4 +42,4 @@ No completed echo study yet.
 
 This repository holds results only. The engine, prompts, answer keys and manuscripts are private.
 
-*Version 1.0.0, generated 2026-12-28T03:06:20.659Z*
+*Version 1.0.0, generated 2026-12-28T03:43:03.650Z*
