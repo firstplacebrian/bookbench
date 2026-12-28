@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "firstplacebrian/bookbench",
-  "generatedAt": "2026-12-27T23:23:32.959Z",
+  "generatedAt": "2026-12-28T02:06:36.898Z",
   "simulated": false,
   "answer": {
     "verdict": "untested",
@@ -117,6 +117,7 @@
     }
   ],
   "campaigns": [],
+  "echoes": null,
   "blindPairs": [],
   "matrix": [
     {

@@ -109,6 +109,80 @@ function renderCards() {
   }), el('p', { className: 'note wide' }, `Times a person had to step in during this campaign: ${campaign.humanInterventions}.`))
 }
 
+// --------------------------------------------------------------- nested echoes
+
+const ECHO_SKILLS = [
+  ['spark', 'Spark', 'Does the model spot a fresh possibility?'],
+  ['nag', 'Nag', 'Does it pursue an unexplained detail?'],
+  ['collision', 'Collision', 'Do separate story threads change each other?'],
+  ['crystallization', 'Crystallization', 'Does one insight reshape several moments?'],
+  ['echo', 'Echo', 'Does a detail gain new meaning when it returns?'],
+  ['nested', 'Nested echo', 'Does a second meaning depend on the first?'],
+  ['restraint', 'Restraint', 'Does the story trust the reader to make the connection?'],
+  ['reread', 'Reread', 'Does the opening read differently afterward?'],
+]
+
+function echoCount(row, n) {
+  return row.assessed > 0 && known(n) ? `${count(n)} of ${count(row.assessed)}` : el('span', { className: 'note' }, 'No evidence')
+}
+
+function echoDetails(rows) {
+  const skills = ECHO_SKILLS.map(([key, name, question]) => [
+    el('span', {}, name, el('span', { className: 'note' }, question)),
+    ...rows.map(r => echoCount(r, r.hits[key])),
+  ])
+  return el('details', {}, el('summary', {}, 'All eight capabilities'),
+    rows.length
+      ? el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Capabilities by approach' },
+        table(['Capability', ...rows.map(r => r.label)], [...skills, ['Disputed nesting', ...rows.map(r => echoCount(r, r.disputed))]],
+          'Cases earning credit out of cases assessed for each approach. The last row shows unresolved judgments.'))
+      : el('dl', { className: 'echo-guide' }, ...ECHO_SKILLS.flatMap(([, name, question]) => [el('dt', {}, name), el('dd', {}, question)])))
+}
+
+function echoChanges(changes) {
+  const outcomes = [['improved', 'Improved', 'good'], ['kept', 'Kept'], ['weakened', 'Weakened', 'fair'], ['lost', 'Lost', 'poor'], ['disputed', 'Disputed']]
+  const cases = new Map()
+  for (const change of changes) {
+    const key = `${change.caseNo}/${change.trial}`
+    if (!cases.has(key)) cases.set(key, [])
+    cases.get(key).push(change)
+  }
+  return [...cases.values()].map(group => {
+    const { caseNo, genre, trial } = group[0]
+    return el('article', { className: 'card echo-case' },
+      el('h4', {}, `Assignment ${caseNo} · ${genre} · Trial ${trial}`),
+      ...group.map(c => el('div', { className: 'echo-review' },
+        el('div', {}, el('strong', {}, c.source), el('span', { className: 'note' }, c.team),
+          c.nested && outcomes.some(([k]) => c.nested[k]) && el('span', { className: 'note' }, 'Nested · ' + outcomes.filter(([k]) => c.nested[k]).map(([k]) => c.nested[k] + ' ' + k).join(', ')),
+          c.innerLost > 0 && el('span', { className: 'note' }, 'Outer idea kept, inner meaning lost in ' + plural(c.innerLost, 'case') + '.')),
+        outcomes.some(([key]) => c[key] > 0)
+          ? el('dl', {}, ...[['reviewed', 'Reviewed'], ...outcomes].map(([key, label, color]) =>
+            el('div', {}, el('dt', {}, label), el('dd', { className: color && c[key] > 0 ? color : '' }, count(c[key])))))
+          : el('p', { className: 'note' }, 'No ideas identified for comparison.'))))
+  })
+}
+
+function renderEchoes(e) {
+  const rows = e?.rows || []
+  const solo = rows.filter(r => r.laneId.startsWith('solo-'))
+  const changes = rows.length ? e.changes || [] : []
+  $('echo-results').replaceChildren(
+    e?.simulated && el('p', { className: 'rehearsal' }, 'Rehearsal only. These invented results say nothing about model performance.'),
+    el('h3', {}, 'Which models found nested echoes on their own?'),
+    rows.length > 0 && el('p', { className: 'note' }, `${plural(e.cases, 'case')} assigned, counting each trial separately. `,
+      e.judges.length ? `${BASIS[e.basis]} ${e.judges.length === 1 ? 'Judge' : 'Judges'} · ${e.judges.join(' and ')}.` : 'No judges recorded.'),
+    solo.length
+      ? el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Solo discoveries' },
+        table(['Solo model', 'Echo', 'Nested echo', 'Disputed nesting'],
+          solo.map(r => [r.label, echoCount(r, r.hits.echo), el('strong', { className: 'fair' }, echoCount(r, r.hits.nested)), echoCount(r, r.disputed)]),
+          'Each count is out of cases assessed for that model. When judges disagree, the case still counts but the model gets no credit for that skill.'))
+      : empty('No solo results yet. Writers get the same opening without clues about what to bring back. Judges read each story in isolation before comparing drafts.'),
+    echoDetails(rows),
+    el('h3', {}, 'Where did the council improve or lose ideas?'),
+    el('p', { className: 'note' }, 'Each row follows the same first draft into revision. Reviewed counts ideas explicitly noted in review. Lost means the idea disappeared, even if the cut helped. A split verdict stays disputed.'),
+    ...(changes.length ? echoChanges(changes) : [empty('No reviews to compare yet. Judges track whether each idea improved, stayed intact, weakened or disappeared.')]))
+}
+
 // ----------------------------------------------------------------- blind read
 
 // Votes stay in this browser. Storage can be unavailable in private windows.
@@ -299,7 +373,7 @@ try {
   $('track').addEventListener('change', renderBooks)
 
   pickCampaign(data.answer.campaignId || data.campaigns.at(-1)?.id)
-  renderBooks(); renderHistory(); renderLedger(); nextPair()
+  renderBooks(); renderHistory(); renderLedger(); nextPair(); renderEchoes(data.echoes)
 } catch (e) {
   $('answer').textContent = `The results could not be loaded because ${e.message}.`
 }

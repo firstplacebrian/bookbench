@@ -30,6 +30,7 @@
   <nav class="wrap tabs" role="tablist" aria-label="BookBench sections">
     <button role="tab" id="tab-council" aria-controls="council" aria-selected="true">Council or solo</button>
     <button role="tab" id="tab-models" aria-controls="models" aria-selected="false">Report cards</button>
+    <button role="tab" id="tab-echoes" aria-controls="echoes" aria-selected="false">Nested echoes</button>
     <button role="tab" id="tab-read" aria-controls="read" aria-selected="false">Blind read</button>
     <button role="tab" id="tab-timeline" aria-controls="timeline" aria-selected="false">Chapter timeline</button>
     <button role="tab" id="tab-planner" aria-controls="planner" aria-selected="false">Studio planner</button>
@@ -53,6 +54,31 @@
     <section id="models" role="tabpanel" aria-labelledby="tab-models" hidden>
       <div class="head"><div><h2>Report cards</h2><p>Where each approach does well, where it slips, and what it takes to run.</p></div></div>
       <div id="cards" class="grid"></div>
+    </section>
+
+    <section id="echoes" role="tabpanel" aria-labelledby="tab-echoes" hidden>
+      <div class="head"><div>
+        <h2>Nested echoes</h2>
+        <p>An echo brings back an earlier detail and changes what it means. A nested echo adds a second meaning that depends on the first and makes you rethink the opening. Repetition alone earns no credit.</p>
+      </div></div>
+      <article class="card echo-example">
+        <h3>One opening, three endings</h3>
+        <p class="note">An illustration written for this page. It is outside the test set.</p>
+        <blockquote>At ten I had to go upstairs to bed, unless the till was out. On Saturdays Dad and I were always short a dime. “Well,” he’d say, sliding half the nickels back to me. “Start again.”</blockquote>
+        <details><summary>Repetition</summary>
+          <blockquote>All these years later, I still hear him saying, “Start again.”</blockquote>
+          <p>The line returns. We understand the night exactly as we did before.</p>
+        </details>
+        <details><summary>An echo</summary>
+          <blockquote>I was sixteen before I caught him slipping the dime into his apron.</blockquote>
+          <p>Dad had been buying another ten minutes together.</p>
+        </details>
+        <details><summary>A nested echo</summary>
+          <blockquote>I was sixteen before I caught him slipping the dime into his apron.<br><br>Tonight I left the money alone.<br><br>“Short a dime,” my daughter said, keeping her left hand shut.</blockquote>
+          <p>Once we understand Dad’s trick, we can read the child’s closed hand. Look back at the opening. Who else was glad to count those nickels twice?</p>
+        </details>
+      </article>
+      <div id="echo-results"></div>
     </section>
 
     <section id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
